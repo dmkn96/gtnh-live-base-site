@@ -1,5 +1,5 @@
 import {setUpdateInfo} from './update-info.js?v=1';
-import {statusNames,progressModel,questState,chapterStats,matchesFilter,searchQuests,graphBounds,safeURL} from './quest-model.js';
+import {statusNames,progressModel,questState,chapterStats,matchesFilter,searchQuests,graphBounds,safeURL,encodeQuestId,parseQuestHash} from './quest-model.js?v=2';
 import {bindQuestViewport,zoomAt,preserveViewportCenter} from './quest-viewport.js?v=1';
 import {createTermMatcher,appendTerms,termButton} from './quest-terms.js?v=1';
 import {firstCompletion,formatQuestTime,actorLabel,timeNote} from './quest-history.js?v=1';
@@ -14,7 +14,7 @@ const create=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.class
 const icon=(path,cls='')=>{if(!path)return create('span','fallback-icon','✦');const i=create('img',cls);i.src=path;i.alt='';i.draggable=false;return i;};
 const stateOf=id=>questState(id,book,progress),stateName=id=>statusNames[stateOf(id)]||'Статус неизвестен';
 const seoul=value=>value?new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}).format(new Date(value))+' · Сеул':'';
-function route(quest=null,push=false){const h=new URLSearchParams({chapter:chapter.id});if(quest)h.set('quest',quest);history[push?'pushState':'replaceState'](null,'','#'+h);}
+function route(quest=null,push=false){const h=quest?encodeQuestId(quest):'c='+encodeQuestId(chapter.id);history[push?'pushState':'replaceState'](null,'','#'+h);}
 function drawTransform(){world.style.transform=`translate(${pan.x}px,${pan.y}px) scale(${scale})`;}
 function fit(){if(!chapter||!map.clientWidth||!map.clientHeight)return;viewportSize={w:map.clientWidth,h:map.clientHeight};const b=graphBounds(chapter);scale=Math.max(.12,Math.min(1.8,Math.min(map.clientWidth/(b.w*1.5),map.clientHeight/(b.h*1.5))*.94));pan={x:(map.clientWidth-b.w*1.5*scale)/2-b.x*1.5*scale,y:(map.clientHeight-b.h*1.5*scale)/2-b.y*1.5*scale};drawTransform();}
 function zoom(factor,x=map.clientWidth/2,y=map.clientHeight/2){const next=zoomAt({scale,...pan},factor,{x,y});scale=next.scale;pan={x:next.x,y:next.y};drawTransform();hideTip();}
@@ -126,7 +126,7 @@ function openQuest(id,button=null,{updateRoute=true}={}){
 function closeQuest(){dialog.close();}
 dialog.addEventListener('close',()=>{selected=null;if(chapter)route();if(opener?.isConnected)opener.focus();hideTip();});
 $('detail-close').addEventListener('click',closeQuest);dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeQuest();}});
-$('copy-link').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);$('copy-notice').textContent='Ссылка скопирована';}catch{$('copy-notice').textContent='Скопируй адрес из строки браузера';}});
+$('copy-link').addEventListener('click',async()=>{try{const shortUrl=selected?new URL('q#'+encodeQuestId(selected),location.href).href:location.href;await navigator.clipboard.writeText(shortUrl);$('copy-notice').textContent='Ссылка скопирована';}catch{$('copy-notice').textContent='Скопируй адрес из строки браузера';}});
 const viewportControls=bindQuestViewport(map,{panBy(dx,dy){pan.x+=dx;pan.y+=dy;drawTransform();hideTip();},zoomBy:zoom,onStart:hideTip});
 map.addEventListener('keydown',e=>{if(e.target!==map)return;const dirs={ArrowLeft:[50,0],ArrowRight:[-50,0],ArrowUp:[0,50],ArrowDown:[0,-50]};if(dirs[e.key]){e.preventDefault();pan.x+=dirs[e.key][0];pan.y+=dirs[e.key][1];drawTransform();}else if(e.key==='+'||e.key==='=')zoom(1.2);else if(e.key==='-')zoom(1/1.2);else if(e.key.toLowerCase()==='r')fit();});
 $('zoom-in').addEventListener('click',()=>zoom(1.3));$('zoom-out').addEventListener('click',()=>zoom(1/1.3));$('zoom-fit').addEventListener('click',fit);
@@ -139,7 +139,7 @@ new ResizeObserver(()=>{
  if(viewportSize){pan=preserveViewportCenter(pan,viewportSize,next);drawTransform();}
  viewportSize=next;
 }).observe(map);
-function navigate(){if(!book)return;const params=new URLSearchParams(location.hash.slice(1)),q=params.get('quest'),c=params.get('chapter');if(q&&book.quests[q]){openChapter(c||chapterOf.get(q)?.id,{updateRoute:false});openQuest(q,null,{updateRoute:false});}else{if(dialog.open)dialog.close();openChapter(c,{updateRoute:false});}}
+function navigate(){if(!book)return;const {quest:q,chapter:c}=parseQuestHash(location.hash);if(q&&book.quests[q]){openChapter(c||chapterOf.get(q)?.id,{updateRoute:false});openQuest(q,null,{updateRoute:false});}else{if(dialog.open)dialog.close();openChapter(c,{updateRoute:false});}}
 window.addEventListener('popstate',navigate);
 async function json(url){const res=await fetch(url,{cache:'no-cache'});if(!res.ok)throw new Error('HTTP '+res.status);return res.json();}
 function freshness(){setUpdateInfo('quests',rawProgress.observed_at,rawProgress.status);$('quest-notice').textContent=progress.status==='ready'?'':progress.status==='stale'?'Не удалось обновить прогресс. Показано последнее успешное сохранение.':'Прогресс временно недоступен. Завершённые квесты не определены.';}

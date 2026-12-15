@@ -22,3 +22,34 @@ export function graphBounds(chapter){
  return {x,y,w:Math.max(...chapter.nodes.map(n=>n.x+n.w))-x+45,h:Math.max(...chapter.nodes.map(n=>n.y+n.h))-y+45};
 }
 export function safeURL(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:null;}catch{return null;}}
+export function encodeQuestId(id){
+ if(typeof id!=='string'||!/^[0-9a-f]{32}$/i.test(id))return id;
+ const hex=id.toLowerCase(),short=hex.replace(/^0+/,'')||'0';
+ if(short.length<=21)return short;
+ let bin='';
+ for(let i=0;i<32;i+=2)bin+=String.fromCharCode(parseInt(hex.slice(i,i+2),16));
+ return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+export function decodeQuestId(value){
+ if(typeof value!=='string'||!value)return null;
+ if(/^[0-9a-f]{32}$/i.test(value))return value.toLowerCase();
+ if(/^[0-9a-f]{1,21}$/i.test(value))return value.toLowerCase().padStart(32,'0');
+ if(/^[A-Za-z0-9_-]{22}$/.test(value)){
+  try{
+   const bin=atob(value.replace(/-/g,'+').replace(/_/g,'/')+'==');
+   if(bin.length!==16)return null;
+   let hex='';
+   for(let i=0;i<16;i++)hex+=bin.charCodeAt(i).toString(16).padStart(2,'0');
+   return hex;
+  }catch{return null;}
+ }
+ return null;
+}
+export function parseQuestHash(hash){
+ const raw=(hash||'').replace(/^#/,'');
+ if(!raw)return {quest:null,chapter:null};
+ if(!raw.includes('=')&&!raw.includes('&'))return {quest:decodeQuestId(raw),chapter:null};
+ const params=new URLSearchParams(raw);
+ const q=params.get('quest')||params.get('q'),c=params.get('chapter')||params.get('c');
+ return {quest:q?decodeQuestId(q):null,chapter:c?decodeQuestId(c):null};
+}
