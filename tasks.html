@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Командный список задач GT New Horizons из внутриигрового TaskNH.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>GTNH · Задачи</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css?v=12">
+  <link rel="stylesheet" href="assets/tasks.css?v=1">
+  <link rel="stylesheet" href="assets/update-info.css?v=1">
+  <script type="module" src="assets/tasks.js?v=1"></script>
+</head>
+<body class="stocks-page tasks-page">
+  <header class="topbar">
+    <a class="brand" href="./"><img src="assets/mark.svg" alt="" width="28" height="28"><span>GTNH <span class="brand-dot">/</span> База</span></a>
+    <nav class="site-nav" aria-label="Разделы"><a href="./">База</a><a href="stocks.html">Запасы</a><a href="map.html">Карта</a><a href="quests.html">Квестбук</a><a href="tasks.html" aria-current="page">Задачи</a></nav>
+    <div class="header-actions"><div id="update-info" class="update-info"><p><strong><span id="tasks-led" class="status-led"></span>Раз в час · в начале часа</strong><span data-update-feed="tasks">Обновлено: загрузка…</span></p></div></div>
+  </header>
+  <main class="stock-main">
+    <section class="stock-container tasks-container" aria-labelledby="tasks-heading">
+      <div class="stock-heading">
+        <h1 id="tasks-heading">Задачи</h1>
+        <span>TaskNH · командный список</span>
+      </div>
+      <p class="stock-caption">Синхронизируется из внутриигрового To-Do List (TaskNH). Редактирование и отметки выполняются в игре.</p>
+
+      <div id="tasks-summary" class="tasks-summary" aria-label="Сводка по задачам">
+        <div class="summary-card"><span class="summary-label">Всего</span><strong id="count-total">0</strong></div>
+        <div class="summary-card status-open"><span class="summary-label">Открыто</span><strong id="count-open">0</strong></div>
+        <div class="summary-card status-progress"><span class="summary-label">В работе</span><strong id="count-progress">0</strong></div>
+        <div class="summary-card status-done"><span class="summary-label">Выполнено</span><strong id="count-done">0</strong></div>
+      </div>
+      <progress id="tasks-progress" class="tasks-progress" value="0" max="1" aria-label="Прогресс выполнения задач"></progress>
+
+      <div class="tasks-toolbar" role="region" aria-label="Фильтры и поиск">
+        <div id="status-tabs" class="status-tabs" role="group" aria-label="Фильтр по статусу">
+          <button type="button" class="status-tab" data-status="all" aria-pressed="true">Все</button>
+          <button type="button" class="status-tab" data-status="active" aria-pressed="false">Активные</button>
+          <button type="button" class="status-tab" data-status="OPEN" aria-pressed="false">Открыто</button>
+          <button type="button" class="status-tab" data-status="IN_PROGRESS" aria-pressed="false">В работе</button>
+          <button type="button" class="status-tab" data-status="DONE" aria-pressed="false">Выполнено</button>
+        </div>
+        <div class="tasks-filters-row">
+          <label class="sr-only" for="tasks-search">Поиск задач</label>
+          <input id="tasks-search" class="stock-search tasks-search" type="search" placeholder="Найти задачу, пункт чеклиста или комментарий…" autocomplete="off" spellcheck="false">
+          <label class="assignee-filter">
+            <span class="sr-only">Исполнитель</span>
+            <select id="tasks-assignee" aria-label="Фильтр по исполнителю">
+              <option value="all">Все исполнители</option>
+              <option value="unassigned">Без исполнителя</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <p id="tasks-notice" class="stock-notice" role="status">Загрузка…</p>
+      <div id="tasks-list" class="tasks-list" aria-label="Список задач" aria-busy="true"></div>
+
+      <div id="tasks-empty" class="tasks-empty" hidden>
+        <h2 id="tasks-empty-title">В игровом списке пока нет задач</h2>
+        <p id="tasks-empty-text">Добавьте задачи в TaskNH внутри игры — они появятся на этой странице в следующем часовом обновлении.</p>
+        <button id="tasks-reset" class="tasks-reset-btn" type="button" hidden>Сбросить фильтры</button>
+      </div>
+
+      <footer class="tasks-footer">
+        <span id="tasks-saved-at" hidden></span>
+        <span class="tasks-footer-links"><a href="api/v1/tasks.json">JSON задач</a> · <a href="api.html#tasks-api">Описание API</a></span>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

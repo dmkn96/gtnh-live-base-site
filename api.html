@@ -14,11 +14,14 @@
 <body class="stocks-page">
   <header class="topbar">
     <a class="brand" href="./"><img src="assets/mark.svg" alt="" width="28" height="28"><span>GTNH <span class="brand-dot">/</span> База</span></a>
-    <nav class="site-nav" aria-label="Разделы"><a href="./">База</a><a href="stocks.html">Запасы</a><a href="map.html">Карта</a><a href="quests.html">Квестбук</a></nav><div class="header-actions"><div id="update-info" class="update-info"><p><strong>Раз в час · в начале часа</strong><span data-update-feed="api">Обновлено: загрузка…</span></p></div></div>
+    <nav class="site-nav" aria-label="Разделы"><a href="./">База</a><a href="stocks.html">Запасы</a><a href="map.html">Карта</a><a href="quests.html">Квестбук</a><a href="tasks.html">Задачи</a></nav><div class="header-actions"><div id="update-info" class="update-info"><p><strong>Раз в час · в начале часа</strong><span data-update-feed="api">Обновлено: загрузка…</span></p></div></div>
   </header>
   <main class="stock-main"><article class="stock-container api-docs">
     <h1>JSON API</h1>
     <p>Доступен всем без ключа. История базы и запасы Simple Storage обновляются вместе с картой в существующем часовом цикле.</p>
+    <h2 id="tasks-api">Командные задачи (TaskNH)</h2>
+    <pre><code>GET https://dmkn96.github.io/gtnh-live-base-site/api/v1/tasks.json</code></pre>
+    <p><a href="api/v1/tasks.json">Полный JSON задач</a> · <a href="tasks.html">Страница «Задачи»</a>. Синхронизируется в существующем часовом цикле из серверного <code>World/data/TaskNHTasks.dat</code>. Содержит <code>counts</code> (<code>total</code>, <code>open</code>, <code>in_progress</code>, <code>done</code>) и массив <code>tasks</code>: 32-символьный <code>id</code>, необязательный <code>parent_id</code> для подзадач, <code>order</code>, <code>title</code>, <code>description</code>, <code>status</code> (<code>OPEN</code>, <code>IN_PROGRESS</code>, <code>DONE</code>), ники исполнителей <code>assignees</code> (без UUID), <code>location</code> (измерение, XYZ, подпись), иконку и отслеживаемый предмет (<code>icon</code>, <code>track_item</code>), <code>checklist</code> и <code>comments</code>. Сырые UUID, идентификаторы мира/команды и произвольный NBT не публикуются.</p>
     <h2 id="quest-api">Квесты и история выполнения</h2>
     <pre><code>GET https://dmkn96.github.io/gtnh-live-base-site/api/v1/quest-history.json</code></pre>
     <p><a href="api/v1/quest-history.json">Полный JSON истории</a> · <a href="quest-history.html">Читаемый журнал</a>. Без ключа, фильтров HTTP и пагинации; весь снимок обновляется в часовом цикле. <a href="api/v1/quests.json">quests.json</a> содержит каталог, описания, условия и награды; <a href="api/v1/quest-progress.json">quest-progress.json</a> — текущие статусы команды.</p>
