@@ -5,27 +5,35 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Командный список задач GT New Horizons из внутриигрового TaskNH.">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://kappadebian13.tail544d6d.ts.net; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>GTNH · Задачи</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/style.css?v=12">
-  <link rel="stylesheet" href="assets/tasks.css?v=1">
+  <link rel="stylesheet" href="assets/tasks.css?v=2">
   <link rel="stylesheet" href="assets/update-info.css?v=1">
-  <script type="module" src="assets/tasks.js?v=1"></script>
+  <script type="module" src="assets/tasks.js?v=2"></script>
 </head>
 <body class="stocks-page tasks-page">
   <header class="topbar">
     <a class="brand" href="./"><img src="assets/mark.svg" alt="" width="28" height="28"><span>GTNH <span class="brand-dot">/</span> База</span></a>
     <nav class="site-nav" aria-label="Разделы"><a href="./">База</a><a href="stocks.html">Запасы</a><a href="map.html">Карта</a><a href="quests.html">Квестбук</a><a href="tasks.html" aria-current="page">Задачи</a></nav>
-    <div class="header-actions"><div id="update-info" class="update-info"><p><strong><span id="tasks-led" class="status-led"></span>Раз в час · в начале часа</strong><span data-update-feed="tasks">Обновлено: загрузка…</span></p></div></div>
+    <div class="header-actions"><div id="update-info" class="update-info"><p><strong><span id="tasks-led" class="status-led"></span><span id="tasks-cadence">Раз в час · в начале часа</span></strong><span data-update-feed="tasks">Обновлено: загрузка…</span></p></div></div>
   </header>
   <main class="stock-main">
     <section class="stock-container tasks-container" aria-labelledby="tasks-heading">
-      <div class="stock-heading">
-        <h1 id="tasks-heading">Задачи</h1>
-        <span>TaskNH · командный список</span>
+      <div class="stock-heading tasks-top-heading">
+        <div>
+          <h1 id="tasks-heading">Задачи</h1>
+          <p class="stock-caption tasks-subtitle">Командный список TaskNH · двусторонняя связь с сервером игры.</p>
+        </div>
+        <div class="tasks-auth-bar">
+          <span id="live-mode-pill" class="mode-pill">Проверка связи…</span>
+          <button id="auth-open-btn" class="tasks-btn" type="button">Войти для редактирования</button>
+          <span id="auth-user-pill" class="user-pill" hidden></span>
+          <button id="task-new-btn" class="tasks-btn tasks-btn-primary" type="button" hidden>+ Новая задача</button>
+          <button id="auth-logout-btn" class="tasks-btn tasks-btn-ghost" type="button" hidden>Выйти</button>
+        </div>
       </div>
-      <p class="stock-caption">Синхронизируется из внутриигрового To-Do List (TaskNH). Редактирование и отметки выполняются в игре.</p>
 
       <div id="tasks-summary" class="tasks-summary" aria-label="Сводка по задачам">
         <div class="summary-card"><span class="summary-label">Всего</span><strong id="count-total">0</strong></div>
@@ -61,7 +69,7 @@
 
       <div id="tasks-empty" class="tasks-empty" hidden>
         <h2 id="tasks-empty-title">В игровом списке пока нет задач</h2>
-        <p id="tasks-empty-text">Добавьте задачи в TaskNH внутри игры — они появятся на этой странице в следующем часовом обновлении.</p>
+        <p id="tasks-empty-text">Добавьте задачу в TaskNH внутри игры или войдите по паролю выше, чтобы создать её прямо с сайта.</p>
         <button id="tasks-reset" class="tasks-reset-btn" type="button" hidden>Сбросить фильтры</button>
       </div>
 
@@ -71,5 +79,74 @@
       </footer>
     </section>
   </main>
+
+  <dialog id="auth-dialog" class="tasks-dialog" aria-labelledby="auth-dialog-title">
+    <form id="auth-form" class="dialog-body" method="dialog">
+      <div class="dialog-head">
+        <h2 id="auth-dialog-title">Вход для редактирования</h2>
+        <button id="auth-close-btn" class="dialog-close" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <p class="dialog-hint">Введите ваш личный пароль участника (BankaIIuBa или r3bey). Автор комментариев и действий определится автоматически.</p>
+      <label class="dialog-field">
+        <span>Пароль</span>
+        <input id="auth-password" type="password" autocomplete="current-password" required placeholder="Введите пароль…">
+      </label>
+      <p id="auth-error" class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="auth-cancel-btn" class="tasks-btn tasks-btn-ghost" type="button">Отмена</button>
+        <button id="auth-submit-btn" class="tasks-btn tasks-btn-primary" type="submit">Войти</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="task-editor-dialog" class="tasks-dialog tasks-dialog-wide" aria-labelledby="editor-dialog-title">
+    <form id="task-editor-form" class="dialog-body" method="dialog">
+      <div class="dialog-head">
+        <h2 id="editor-dialog-title">Новая задача</h2>
+        <button id="editor-close-btn" class="dialog-close" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <label class="dialog-field">
+        <span>Название</span>
+        <input id="editor-title" type="text" maxlength="500" required placeholder="Например: Собрать ракету T1">
+      </label>
+      <label class="dialog-field">
+        <span>Описание</span>
+        <textarea id="editor-description" rows="4" maxlength="20000" placeholder="Подробности, ресурсы, заметки…"></textarea>
+      </label>
+      <div class="dialog-grid">
+        <label class="dialog-field">
+          <span>Статус</span>
+          <select id="editor-status">
+            <option value="OPEN">Открыто</option>
+            <option value="IN_PROGRESS">В работе</option>
+            <option value="DONE">Выполнено</option>
+          </select>
+        </label>
+        <label class="dialog-field">
+          <span>Родительская задача</span>
+          <select id="editor-parent">
+            <option value="">Нет (корневая задача)</option>
+          </select>
+        </label>
+      </div>
+      <fieldset class="dialog-fieldset">
+        <legend>Исполнители</legend>
+        <div id="editor-assignees" class="dialog-checks"></div>
+      </fieldset>
+      <label class="dialog-checkbox">
+        <input id="editor-complete-checklist" type="checkbox">
+        <span>Автоматически завершать задачу, когда отмечены все пункты чеклиста</span>
+      </label>
+      <label id="editor-checklist-wrap" class="dialog-field">
+        <span>Пункты чеклиста (по одному на строку, необязательно)</span>
+        <textarea id="editor-checklist" rows="4" placeholder="Сделать верстак NASA&#10;Заправить топливо&#10;Проверить кислород"></textarea>
+      </label>
+      <p id="editor-error" class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="editor-cancel-btn" class="tasks-btn tasks-btn-ghost" type="button">Отмена</button>
+        <button id="editor-submit-btn" class="tasks-btn tasks-btn-primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
