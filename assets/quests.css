@@ -17,7 +17,7 @@
 .chapter-desc{font-size:11px;color:#6e5638;margin:4px 0 0;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .quest-node img,.item-slot img,#detail-icon img,.search-quest img,.chain-icon,.rel-icon{image-rendering:pixelated;object-fit:contain}
 .node-guide{position:absolute;top:-5px;left:-5px;width:15px;height:15px;border-radius:50%;background:#b87b1e;color:#fff8e5;font-size:9px;line-height:15px;text-align:center;box-shadow:0 1px 3px #3b240f66;pointer-events:none}
-#quest-tooltip .tip-outcome{display:block;margin-top:6px;padding-top:5px;border-top:1px solid #c19a5855;font-size:11px;line-height:1.35;color:#6b4614}
+#quest-tooltip .tip-outcome{display:block;margin-top:6px;padding-top:5px;border-top:1px solid #c19a5855;font-size:11px;line-height:1.35;color:#f0c975}
 #quest-world.chain-focus .quest-node{opacity:.38;transition:opacity .12s,box-shadow .12s}
 #quest-world.chain-focus .quest-node.chain-active,#quest-world.chain-focus .quest-node.chain-related{opacity:1}
 #quest-world.chain-focus .quest-node.chain-related{box-shadow:0 0 0 2px #c88d2c,0 2px 8px #5c3b1044}
@@ -48,3 +48,18 @@
 .quest-inline-link{display:inline;padding:1px 5px;margin:0 1px;border:1px solid #b87b1e55;border-radius:3px;background:#f5e5ba;color:#633e0b;font:inherit;font-weight:600;cursor:pointer}
 .quest-inline-link:hover{background:#ebd08e;text-decoration:underline}
 .quest-inline-ref{font-weight:600;color:#633e0b}
+.guide-subhead{margin:11px 0 6px;font-size:10px;letter-spacing:.45px;text-transform:uppercase;color:#7a4e10;font-weight:700}
+.quest-guide-card.is-auto .guide-subhead{color:#675137}
+.guide-uses{margin:0;padding-left:17px;font-size:12px;line-height:1.55;color:#4a3520}
+.guide-uses li{margin:4px 0}
+.guide-note{margin:8px 0 0;font-size:11px;line-height:1.5;color:#7d6442;font-style:italic}
+.guide-future-list{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.future-quest-btn{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;width:100%;text-align:left;padding:6px 9px;border:1px solid #b8986177;border-radius:3px;background:#fbf4de;color:var(--ink);cursor:pointer}
+.future-quest-btn:hover{background:#fffaf0;border-color:#9b6f26}
+.future-quest-btn.done{border-left:3px solid #597241}
+.future-icon{width:20px;height:20px;image-rendering:pixelated;object-fit:contain}
+.future-body{display:flex;flex-direction:column;gap:1px;min-width:0}
+.future-body strong{font-size:12px;line-height:1.3;font-weight:600}
+.future-body small{font-size:10px;color:#826a48}
+.future-more-btn{margin-top:6px;padding:4px 10px;border:1px solid #b87b1e66;border-radius:3px;background:#fff6df;color:#6b4614;font-size:11px;cursor:pointer}
+.future-more-btn:hover{background:#f0d89e}

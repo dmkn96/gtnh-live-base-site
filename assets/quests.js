@@ -1,5 +1,5 @@
 import {setUpdateInfo} from './update-info.js?v=1';
-import {statusNames,progressModel,questState,chapterStats,matchesFilter,searchQuests,chapterGraph,isChainEnd,chainEndpoints,graphBounds,safeURL,encodeQuestId,parseQuestHash} from './quest-model.js?v=3';
+import {statusNames,progressModel,questState,chapterStats,matchesFilter,searchQuests,chapterGraph,isChainEnd,chainEndpoints,matchMaterialUses,buildUsageIndex,futureQuestUsages,graphBounds,safeURL,encodeQuestId,parseQuestHash} from './quest-model.js?v=4';
 import {bindQuestViewport,zoomAt,preserveViewportCenter} from './quest-viewport.js?v=1';
 import {createTermMatcher,appendTerms,termButton} from './quest-terms.js?v=1';
 import {firstCompletion,formatQuestTime,actorLabel,timeNote} from './quest-history.js?v=1';
@@ -7,6 +7,8 @@ const $=id=>document.getElementById(id),map=$('quest-map'),world=$('quest-world'
 let book,rawProgress,progress,chapter,selected=null,scale=1,pan={x:0,y:0},opener=null,viewportSize=null;
 let terms=createTermMatcher(null);
 let guides={};
+let materials={};
+let usageIndex=null;
 let questHistory=null;
 let activeGraph=null;
 const questByTitle=new Map(),chapterByTitle=new Map();
@@ -182,17 +184,62 @@ function renderGroups(groups,target,reward,id){
   }
 }
 function stepsWord(n){const m=n%10,m100=n%100;return m===1&&m100!==11?'шаг':m>=2&&m<=4&&(m100<12||m100>14)?'шага':'шагов';}
+const futureReasonLabel={direct:'открывает напрямую',exact:'нужен этот предмет',material:'использует материал',stem:'связанный крафт'};
+function appendUsesSection(box,usesList,headingText){
+  if(!usesList?.length)return;
+  box.append(create('h5','guide-subhead',headingText));
+  const ul=create('ul','guide-uses');
+  for(const u of usesList){
+    const li=create('li');appendTerms(li,u,terms,termOptions);ul.append(li);
+  }
+  box.append(ul);
+}
+function appendFutureQuests(box,futureList){
+  if(!futureList?.length)return;
+  box.append(create('h5','guide-subhead',`Понадобится в будущих квестах (${futureList.length})`));
+  const wrap=create('div','guide-future-list');
+  const limit=6;
+  const makeBtn=hit=>{
+    const tq=book.quests[hit.id];
+    const btn=create('button','future-quest-btn '+stateOf(hit.id));btn.type='button';
+    btn.append(icon(tq.icon,'future-icon'));
+    const body=create('span','future-body');
+    const titleRow=create('strong','',tq.name+(stateOf(hit.id)==='done'?' ✓':''));
+    const meta=create('small','',hit.chapterName+' · '+(futureReasonLabel[hit.reason]||stateName(hit.id)));
+    body.append(titleRow,meta);
+    btn.append(body);
+    btn.addEventListener('click',()=>openQuest(hit.id,btn));
+    return btn;
+  };
+  for(const hit of futureList.slice(0,limit))wrap.append(makeBtn(hit));
+  box.append(wrap);
+  if(futureList.length>limit){
+    const more=create('button','future-more-btn',`Показать ещё ${futureList.length-limit}`);more.type='button';
+    more.addEventListener('click',()=>{
+      for(const hit of futureList.slice(limit))wrap.append(makeBtn(hit));
+      more.remove();
+    });
+    box.append(more);
+  }
+}
 function renderGuideAndChain(id){
   const guideBox=$('detail-guide'),chainBox=$('detail-chain');
   guideBox.replaceChildren();chainBox.replaceChildren();
   const q=book.quests[id],g=guides[id],ch=chapterOf.get(id)||chapter;
   const endHere=ch?isChainEnd(id,ch,book):false;
+  const matUses=matchMaterialUses(id,book,materials,terms);
+  const futureList=usageIndex?futureQuestUsages(id,book,usageIndex,terms):[];
+  const mergedMatUses=matUses.flatMap(m=>m.uses);
+
   if(g){
     guideBox.hidden=false;
     guideBox.classList.remove('is-auto');
     guideBox.append(create('h4','','★ Итог ветки · Зачем это нужно'));
     const outP=create('p','guide-outcome');appendTerms(outP,g.outcome,terms,termOptions);guideBox.append(outP);
     const whyP=create('p','guide-why');appendTerms(whyP,g.why,terms,termOptions);guideBox.append(whyP);
+    const usesList=g.uses?.length?g.uses:mergedMatUses;
+    appendUsesSection(guideBox,usesList,'Возможное применение (в GTNH в целом)');
+    appendFutureQuests(guideBox,futureList);
     if(g.tags?.length){
       const row=create('div','guide-tags');
       for(const tag of g.tags){
@@ -206,14 +253,31 @@ function renderGuideAndChain(id){
   }else if(endHere){
     const graph=chapterGraph(ch,book),anc=graph.ancestors(id).size;
     const targets=[...new Set(q.tasks.flatMap(t=>t.items.map(itemLabel)))].slice(0,5);
-    if(anc>0&&targets.length){
+    if((anc>0&&targets.length)||mergedMatUses.length||futureList.length){
       guideBox.hidden=false;
       guideBox.classList.add('is-auto');
-      guideBox.append(create('h4','','Финал ветки ('+anc+' '+stepsWord(anc)+' до цели)'));
-      const p=create('p','guide-why');
-      p.textContent='Эта цепочка завершается получением: '+targets.join(', ')+'.';
-      guideBox.append(p);
+      guideBox.append(create('h4','',anc>0?`Финал ветки (${anc} ${stepsWord(anc)} до цели)`:'Финал ветки · Применение'));
+      if(targets.length){
+        const p=create('p','guide-why');
+        appendTerms(p,'Эта цепочка завершается получением: '+targets.join(', ')+'.',terms,termOptions);
+        guideBox.append(p);
+      }
+      if(matUses.length){
+        for(const m of matUses)appendUsesSection(guideBox,m.uses,`Возможное применение · ${m.label}`);
+      }
+      appendFutureQuests(guideBox,futureList);
+      if(!matUses.length&&!futureList.length&&targets.length){
+        guideBox.append(create('p','guide-note','Необязательная/вспомогательная ветка: используется напрямую для удобства, ускорения работы на базе или как награда без жёсткой привязки к будущим квестам.'));
+      }
     }else guideBox.hidden=true;
+  }else if(matUses.length||futureList.length){
+    guideBox.hidden=false;
+    guideBox.classList.add('is-auto');
+    guideBox.append(create('h4','','Где пригодится полученное'));
+    if(matUses.length){
+      for(const m of matUses)appendUsesSection(guideBox,m.uses,`Применение в GTNH · ${m.label}`);
+    }
+    appendFutureQuests(guideBox,futureList);
   }else{
     guideBox.hidden=true;
   }
@@ -292,13 +356,15 @@ async function load(){
       json('api/v1/quest-progress.json'),
       json('assets/quest-terms.json?v=2'),
       json('api/v1/quest-history.json').catch(()=>null),
-      json('assets/quest-guides.json?v=1').catch(()=>null),
+      json('assets/quest-guides.json?v=2').catch(()=>null),
     ]);
     [book,rawProgress]=loaded;terms=createTermMatcher(loaded[2]);
     questHistory=loaded[3]?.schema===1?loaded[3]:null;
     guides=loaded[4]?.schema===1&&loaded[4].guides?loaded[4].guides:{};
+    materials=loaded[4]?.schema===1&&loaded[4].materials?loaded[4].materials:{};
     if(book.schema!==1||!book.chapters?.length||rawProgress.schema!==1)throw new Error('Неверный формат квестбука');
     indexTitles();
+    usageIndex=buildUsageIndex(book,terms);
     progress=progressModel(rawProgress);renderChapters();
     if(location.hash)navigate();else{const tech=book.chapters.slice(0,7).filter(c=>chapterStats(c,progress).done>0);openChapter((tech.at(-1)||book.chapters[0]).id);}
     freshness();
