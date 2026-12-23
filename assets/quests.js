@@ -354,7 +354,7 @@ async function load(){
     const loaded=await Promise.all([
       json('api/v1/quests.json'),
       json('api/v1/quest-progress.json'),
-      json('assets/quest-terms.json?v=2'),
+      json('assets/quest-terms.json?v=3'),
       json('api/v1/quest-history.json').catch(()=>null),
       json('assets/quest-guides.json?v=2').catch(()=>null),
     ]);
