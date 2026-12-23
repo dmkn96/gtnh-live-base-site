@@ -152,8 +152,7 @@ function richText(text,target){
     }
     else if(m[4]){const code=m[4].toLowerCase();if(code==='r')styles=[];else if(/[0-9a-f]/.test(code))styles=['mc-'+code];else if(code==='l')styles.push('b');else if(code==='o')styles.push('i');else if(code==='n')styles.push('u');else if(code==='m')styles.push('s');}
     else if(m[6]){if(m[5]){const prev=stack.pop();if(prev)parent=prev;}else{const span=create('span',m[6].toLowerCase());stack.push(parent);parent.append(span);parent=span;}}
-    else if(m[8])append('[Иллюстрация: '+m[8]+']');else append('
-');
+    else if(m[8])append('[Иллюстрация: '+m[8]+']');else append('\n');
   }
   append(text.slice(last));
 }
