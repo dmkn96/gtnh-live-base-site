@@ -6,7 +6,7 @@ import {
   dimensionLabel,
   filterTaskTree,
   formatSeoulDateTime,
-} from './tasks-model.js?v=1';
+} from './tasks-model.js?v=2';
 
 const LIVE_API_BASE = 'https://kappadebian13.tail544d6d.ts.net/api/v1/tasks';
 const TOKEN_STORAGE_KEY = 'gtnh-tasknh-auth-v1';

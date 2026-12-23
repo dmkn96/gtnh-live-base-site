@@ -1,1 +1,1 @@
-{"materials":[{"forms":{"gem":0},"label":"Алмазы","material":"diamond","total":0},{"forms":{"dust":0},"label":"Редстоун","material":"redstone","total":0}],"observed_at":"2026-12-18T04:00:14Z","schema":1,"status":"ready"}
+{"materials":[{"forms":{"gem":0},"label":"Алмазы","material":"diamond","total":0},{"forms":{"dust":0},"label":"Редстоун","material":"redstone","total":0}],"observed_at":"2026-12-18T04:00:14Z","schema":1,"status":"stale"}

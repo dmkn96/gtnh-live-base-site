@@ -21,6 +21,7 @@ export const DIMENSION_NAMES = {
   '-1': 'Нижний мир',
   1: 'Край',
   7: 'Сумеречный лес',
+  180: 'Личное пространство',
 };
 
 export function dimensionLabel(dim) {
