@@ -18,7 +18,23 @@
   </header>
   <main class="stock-main"><article class="stock-container api-docs">
     <h1>JSON API</h1>
-    <p>Доступен всем без ключа. История базы и запасы Simple Storage обновляются вместе с картой в существующем часовом цикле.</p>
+    <p>Доступен всем без ключа (CORS <code>*</code>). История базы, жидкости, объединённый склад, квестбук и контекст для ИИ обновляются вместе с картой в существующем часовом цикле.</p>
+    <h2 id="ai-api">Комплексный API для ИИ-моделей и агентов</h2>
+    <pre><code>GET https://dmkn96.github.io/gtnh-live-base-site/api/v1/ai-context.json</code></pre>
+    <p><a href="api/v1/ai-context.json">Открыть сводный ИИ-контекст</a> · <a href="llms.txt">Инструкция llms.txt</a>. Главная единая точка входа, рассчитанная на загрузку в контекстное окно любой LLM одним запросом (~130 КБ). Объединяет два слоя данных:</p>
+    <ul>
+      <li><strong>Курируемый инженерный паспорт базы</strong> (<a href="api/v1/base-profile.json">api/v1/base-profile.json</a>) — поддерживается ИИ-ассистентом проекта: текущий этап развития (<code>stage</code>), функциональные секторы базы (<code>zones</code>), список действующих производственных цепочек «что есть» (<code>systems_present</code>), список узких мест и отсутствующих узлов «чего нет» (<code>systems_missing</code>) и ближайшие цели (<code>priorities</code>), автоматически обогащённые живыми остатками отслеживаемых предметов и жидкостей.</li>
+      <li><strong>Автоматическая часовая телеметрия сервера</strong> — собирается из прогруженных чанков привата Server Utilities без нагрузки на игровой сервер: генерация энергии с паспортной мощностью в <code>EU/t</code>, действующие мультиблоки, реальные катушки <code>Electric Blast Furnace</code> (в Кельвинах), промышленные фермы <code>CropsNH</code> (посаженные культуры, статы <code>31/31/31</code>, число свободных ферм) и грядки селекции.</li>
+    </ul>
+    <table><thead><tr><th>Эндпоинт</th><th>Назначение</th></tr></thead><tbody>
+      <tr><td><a href="api/v1/ai-context.json"><code>api/v1/ai-context.json</code></a></td><td>Сводный снимок всей базы для ИИ: паспорт, инфраструктура, жидкости, ключевые ресурсы, открытые квесты со сверкой склада и активные задачи</td></tr>
+      <tr><td><a href="api/v1/base-profile.json"><code>api/v1/base-profile.json</code></a></td><td>Курируемый паспорт архитектуры базы: этап, секторы, работающие линии, пробелы и план работ</td></tr>
+      <tr><td><a href="api/v1/fluids.json"><code>api/v1/fluids.json</code></a></td><td>Все жидкости базы в прогруженных чанках: объём в литрах и бакетах, число резервуаров/шлюзов, крупнейший буфер, названия RU/EN</td></tr>
+      <tr><td><a href="api/v1/resources.json"><code>api/v1/resources.json</code></a></td><td>Полный объединённый склад с расшифрованными названиями RU/EN: сумма по Simple Storage, Storage Drawers и бочкам (с разбивкой по источникам)</td></tr>
+      <tr><td><a href="api/v1/ai-quests.json"><code>api/v1/ai-quests.json</code></a></td><td>Компактный аналитический граф квестбука (~3800 квестов): прогресс по 46 главам, все открытые сейчас задания с флагом наличия предметов на базе (<code>in_stock</code> / <code>satisfied</code>), недавние выполнения и дерево зависимостей</td></tr>
+      <tr><td><a href="llms.txt"><code>llms.txt</code></a></td><td>Краткий машиночитаемый путеводитель по всем JSON-эндпоинтам сайта для внешних ИИ-моделей</td></tr>
+    </tbody></table>
+    <p>Для подключения любой нейросети с доступом в веб достаточно передать ей ссылку <code>https://dmkn96.github.io/gtnh-live-base-site/api/v1/ai-context.json</code> (а для глубокого поиска редких деталей или расчёта длинных веток квестбука модель сама перейдёт по ссылкам из поля <code>endpoints</code> в <code>resources.json</code>, <code>fluids.json</code> и <code>ai-quests.json</code>).</p>
     <h2 id="tasks-api">Командные задачи (TaskNH)</h2>
     <pre><code>GET https://dmkn96.github.io/gtnh-live-base-site/api/v1/tasks.json</code></pre>
     <p><a href="api/v1/tasks.json">Полный JSON задач</a> · <a href="tasks.html">Страница «Задачи»</a>. Синхронизируется в существующем часовом цикле из серверного <code>World/data/TaskNHTasks.dat</code>. Содержит <code>counts</code> (<code>total</code>, <code>open</code>, <code>in_progress</code>, <code>done</code>) и массив <code>tasks</code>: 32-символьный <code>id</code>, необязательный <code>parent_id</code> для подзадач, <code>order</code>, <code>title</code>, <code>description</code>, <code>status</code> (<code>OPEN</code>, <code>IN_PROGRESS</code>, <code>DONE</code>), ники исполнителей <code>assignees</code> (без UUID), <code>location</code> (измерение, XYZ, подпись), иконку и отслеживаемый предмет (<code>icon</code>, <code>track_item</code>), <code>checklist</code> и <code>comments</code>. Сырые UUID, идентификаторы мира/команды и произвольный NBT не публикуются.</p>

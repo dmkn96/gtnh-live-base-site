@@ -1,0 +1,33 @@
+# GTNH Live Base — AI & LLM Data Interface
+
+> Public, unauthenticated (CORS `*`), hourly-updated JSON telemetry + curated architecture profile of a live GregTech: New Horizons (2.9.3) server base.
+
+## Quick Start for AI Models
+
+Fetch **`ai-context.json`** first. It is designed to fit into a single LLM context window (~130 KB) and combines both:
+1. **Curated Base Passport** (authored & maintained by the base AI engineer): current progression tier, base zones, operational production lines ("what we have"), architectural gaps/bottlenecks ("what we lack"), and prioritized roadmap enriched with live item/fluid counts.
+2. **Automated Hourly Server Telemetry** (extracted directly from chunkloaded world snapshots): all stored fluids, unified item stocks across Simple Storage + Storage Drawers + Barrels with English & Russian names, active multiblocks, Electric Blast Furnace coil tiers, CropsNH industrial farm plantings & spare farm capacity, power generation capacity in EU/t, questbook chapter progress, unlocked quests with live stock-readiness flags, and active TaskNH tasks.
+
+## Primary AI Endpoints
+
+- [All-in-One AI Snapshot](https://dmkn96.github.io/gtnh-live-base-site/api/v1/ai-context.json): Single-request overview of the entire base, stocks, fluids, infrastructure, roadmap, and next quests.
+- [Curated Base Passport](https://dmkn96.github.io/gtnh-live-base-site/api/v1/base-profile.json): Structured declaration of progression tier, sectors, present production lines, missing systems, and priorities.
+- [All Base Fluids](https://dmkn96.github.io/gtnh-live-base-site/api/v1/fluids.json): Aggregated fluid reserves (liters, buckets, tank counts, largest single buffer, EN/RU labels) across chunkloaded dimensions.
+- [Unified Decoded Resources](https://dmkn96.github.io/gtnh-live-base-site/api/v1/resources.json): Complete item inventory merged across Simple Storage networks, Storage Drawers, and Barrels with resolved English & Russian item names and per-source breakdown.
+- [Compact AI Questbook Graph](https://dmkn96.github.io/gtnh-live-base-site/api/v1/ai-quests.json): All 46 chapters, all currently unlocked quests with item requirements cross-checked against live base stocks (`in_stock` / `satisfied`), recent completions, and a lightweight dependency graph of all ~3800 quests (`done` / `open` / `locked`).
+
+## Supplementary Raw & Historical Endpoints
+
+- [Team Tasks (TaskNH)](https://dmkn96.github.io/gtnh-live-base-site/api/v1/tasks.json): In-game team tasks, checklists, and statuses (`OPEN`, `IN_PROGRESS`, `DONE`).
+- [Quest Completion History](https://dmkn96.github.io/gtnh-live-base-site/api/v1/quest-history.json): Timestamped completion journal with Audit provenance.
+- [Full Questbook Catalog](https://dmkn96.github.io/gtnh-live-base-site/api/v1/quests.json): Full descriptions, reward tables, and layout coordinates (~8.8 MB; prefer `ai-quests.json` unless full quest prose is needed).
+- [Raw Simple Storage Dump](https://dmkn96.github.io/gtnh-live-base-site/api/v1/storage.json): Raw Forge registry IDs and `nbt_hash` split for Simple Storage networks only (excludes Storage Drawers and Barrels; prefer `resources.json` for AI analysis).
+- [Machine Placement & Change Log](https://dmkn96.github.io/gtnh-live-base-site/api/v1/events.json): Historical timeline of GT machines, cables, and pipes in relative coordinates.
+- [3D Voxel Scene](https://dmkn96.github.io/gtnh-live-base-site/data.json): Active and historical GT machine/pipe placements in relative coordinates.
+- [Human API Reference (RU)](https://dmkn96.github.io/gtnh-live-base-site/api.html): Full Russian documentation of all endpoints and freshness guarantees.
+
+## Data Semantics & Freshness
+
+- Snapshots update automatically once per hour (at the top of the hour) from atomic world saves of ServerUtilities chunkloaded chunks.
+- `status: "ready"` indicates fresh validated data; `"stale"` indicates the last known good snapshot was preserved after a transient read error; `"unavailable"` indicates no snapshot has been collected yet.
+- `observed_at` reflects the UTC timestamp when that endpoint's underlying content last changed (unchanged hours preserve `observed_at`).
